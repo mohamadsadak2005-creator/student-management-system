@@ -1,0 +1,49 @@
+name: User story
+description: Describe a user story with its acceptance criteria
+title: "[USxx] "
+labels: ["user-story"]
+body:
+  - type: input
+    id: story-id
+    attributes:
+      label: Story identifier
+      placeholder: US11
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      description: As a [user], I want [functionality], so that [benefit].
+      placeholder: As an administrator, I want to ...
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: One testable criterion per line (Given / When / Then).
+      placeholder: |
+        - Given ..., when ..., then ...
+        - ...
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: [High, Medium, Low]
+    validations:
+      required: true
+  - type: dropdown
+    id: sprint
+    attributes:
+      label: Sprint
+      options: [Sprint 1, Sprint 2, Sprint 3, Backlog]
+    validations:
+      required: true
+  - type: input
+    id: points
+    attributes:
+      label: Story points
+      placeholder: "5"

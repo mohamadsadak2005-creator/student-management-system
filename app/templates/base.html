@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6efe6" id="theme-color-meta">
+  <title>{% block title %}{{ title|default('Dashboard') }}{% endblock %} · {{ app_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/logo-180.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ app_name }} · Academic management suite">
+  <meta property="og:description" content="Student records, courses, grades, transcripts and analytics — built with Flask, SQLite and Scrum.">
+  <meta property="og:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script>
+    /* Apply the saved colour scheme before the first paint (no flash). */
+    (function () {
+      try {
+        var saved = localStorage.getItem("sms-theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) { document.documentElement.dataset.theme = "dark"; }
+        var meta = document.getElementById("theme-color-meta");
+        if (meta) { meta.setAttribute("content", dark ? "#140c08" : "#f6efe6"); }
+      } catch (error) { /* private mode: keep the default theme */ }
+    })();
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="route-progress" id="route-progress" aria-hidden="true"></div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('main.dashboard') }}" aria-label="{{ app_name }} — home">
+      <span class="brand-mark">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="46" height="46" decoding="async">
+      </span>
+      <span class="brand-text">
+        <strong>Student</strong>
+        <small>Management System</small>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      <p class="nav-label">Workspace</p>
+      <a class="nav-link {{ 'is-active' if active == 'dashboard' }}" href="{{ url_for('main.dashboard') }}"
+         {% if active == 'dashboard' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-link {{ 'is-active' if active == 'students' }}" href="{{ url_for('students.index') }}"
+         {% if active == 'students' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0H5Z"/></svg>
+        Students
+      </a>
+      {% if 'courses.index' in view_endpoints %}
+      <a class="nav-link {{ 'is-active' if active == 'courses' }}" href="{{ url_for('courses.index') }}"
+         {% if active == 'courses' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm3 2v11h9V7a1 1 0 0 0-1-1H8Z"/></svg>
+        Courses
+      </a>
+      {% endif %}
+      {% if 'grades.index' in view_endpoints %}
+      <a class="nav-link {{ 'is-active' if active == 'grades' }}" href="{{ url_for('grades.index') }}"
+         {% if active == 'grades' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4V3Zm4 5h6v2H9V8Zm0 4h6v2H9v-2Z"/></svg>
+        Grades
+      </a>
+      {% endif %}
+      {% if 'search.results' in view_endpoints %}
+      <a class="nav-link {{ 'is-active' if active == 'search' }}" href="{{ url_for('search.results') }}"
+         {% if active == 'search' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.7 10.7l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+        Search
+      </a>
+      {% endif %}
+
+      <p class="nav-label">Sprint</p>
+      <div class="sprint-card">
+        <div class="sprint-head">
+          <span class="sprint-mark" aria-hidden="true">S3</span>
+          <span class="sprint-title">
+            <strong>Sprint 3</strong>
+            <small>Final increment</small>
+          </span>
+          <span class="sprint-state">Done</span>
+        </div>
+        <div class="sprint-track" role="img" aria-label="All 39 story points delivered across the three sprints">
+          <span class="sprint-fill"></span>
+        </div>
+        <div class="sprint-meta">
+          <span>10 stories</span>
+          <span>39 / 39 pts</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p>{{ university }}</p>
+      <p class="muted">v{{ app_version }} · Flask + SQLite</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      {% if 'search.results' in view_endpoints %}
+      <div class="search-wrap">
+        <form class="global-search" action="{{ url_for('search.results') }}" method="get" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.7 10.7l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+          <input type="search" name="q" id="global-search-input" placeholder="Search a student, an email, a course..."
+                 value="{{ request.args.get('q', '') }}" aria-label="Global search" autocomplete="off"
+                 aria-haspopup="listbox" aria-controls="search-pop">
+          <kbd>/</kbd>
+          <button type="submit">Search</button>
+        </form>
+        <div class="search-pop" id="search-pop" role="listbox" aria-label="Instant results" hidden></div>
+      </div>
+      {% endif %}
+      <div class="topbar-actions">
+        <button class="icon-btn" id="shortcuts-trigger" type="button"
+                aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts (?)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-.1 3.5c-1.9 0-3.1 1.1-3.3 3h2c.1-.7.5-1.2 1.3-1.2.7 0 1.1.4 1.1 1 0 .5-.2.8-.9 1.3-.9.7-1.4 1.4-1.4 2.5v.6h2v-.5c0-.7.3-1 1-1.5.9-.7 1.5-1.4 1.5-2.6 0-1.6-1.3-2.6-3.3-2.6ZM11 16h2v2h-2v-2Z"/></svg>
+        </button>
+        <button class="icon-btn palette-trigger" id="palette-trigger" type="button"
+                aria-label="Open the command palette" aria-haspopup="dialog" title="Command palette (Ctrl+K)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3a4 4 0 0 1 4 4v10a4 4 0 1 1-4-4h10a4 4 0 1 1-4 4V7a4 4 0 1 1 4 4H7a4 4 0 0 1 0-8Zm0 2a2 2 0 1 0 0 4h2V7a2 2 0 0 0-2-2Zm10 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm0-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM7 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>
+        </button>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme" aria-pressed="false" title="Light / dark theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-13a1 1 0 0 1 1 1v1.5a1 1 0 1 1-2 0V5a1 1 0 0 1 1-1Zm0 15a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1ZM4 11h1.5a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2Zm14.5 0H20a1 1 0 1 1 0 2h-1.5a1 1 0 1 1 0-2ZM6.3 5a1 1 0 0 1 1.4 0l1 1a1 1 0 0 1-1.4 1.5l-1-1A1 1 0 0 1 6.3 5Zm9 9.5a1 1 0 0 1 1.4 0l1 1a1 1 0 0 1-1.5 1.5l-1-1a1 1 0 0 1 0-1.5Zm1.4-9.5-1 1A1 1 0 0 1 14.3 7.5l1-1A1 1 0 0 1 16.7 8Zm-9.5 9.5-1 1a1 1 0 0 1-1.4-1.5l1-1a1 1 0 0 1 1.4 1.5Z"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.5A9 9 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5Z"/></svg>
+        </button>
+        {% if 'grades.create' in view_endpoints %}
+        <a class="btn btn-ghost topbar-secondary" href="{{ url_for('grades.create') }}">Record a grade</a>
+        {% endif %}
+        {% if 'students.create' in view_endpoints %}
+        <a class="btn btn-primary" href="{{ url_for('students.create') }}">+ New student</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="content" id="main-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flashes" role="status" aria-live="polite">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">
+                <span>{{ message }}</span>
+                <button type="button" class="flash-close" aria-label="Dismiss">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <span class="footer-brand">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="18" height="18" loading="lazy">
+        <span>&copy; {{ current_year }} {{ university }} — {{ module }}</span>
+      </span>
+      <span>Practical Work No. 8 · Scrum · ClickUp · Git · GitHub</span>
+    </footer>
+  </div>
+</div>
+
+<dialog class="shortcuts" id="shortcuts-dialog" aria-labelledby="shortcuts-title">
+  <div class="shortcuts-box">
+    <header class="shortcuts-head">
+      <span class="shortcuts-badge">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="34" height="34">
+      </span>
+      <div>
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+        <p>Move faster across the workspace.</p>
+      </div>
+      <button class="icon-btn" type="button" data-dialog-close aria-label="Close shortcuts">&times;</button>
+    </header>
+    <div class="shortcuts-grid">
+      <div class="shortcut"><span>Focus the global search</span><span class="keys"><kbd>/</kbd></span></div>
+      <div class="shortcut"><span>Open the command palette</span><span class="keys"><kbd>Ctrl</kbd><kbd>K</kbd></span></div>
+      <div class="shortcut"><span>Open this shortcut panel</span><span class="keys"><kbd>?</kbd></span></div>
+      <div class="shortcut"><span>Navigate results</span><span class="keys"><kbd>&uarr;</kbd><kbd>&darr;</kbd></span></div>
+      <div class="shortcut"><span>Open the selected result</span><span class="keys"><kbd>&crarr;</kbd></span></div>
+      <div class="shortcut"><span>Close a dialog or clear the search</span><span class="keys"><kbd>Esc</kbd></span></div>
+    </div>
+    <footer class="shortcuts-foot">
+      <span>On macOS use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>.</span>
+      <span class="muted">Tip: the palette also searches students and courses.</span>
+    </footer>
+  </div>
+</dialog>
+
+<dialog class="palette" id="command-palette" aria-label="Command palette">
+  <div class="palette-box">
+    <header class="palette-head">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.7 10.7l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+      <input type="text" id="palette-input" placeholder="Search a page, a student, a course..." aria-label="Command palette search" autocomplete="off">
+      <kbd>Esc</kbd>
+    </header>
+    <div class="palette-list" id="palette-list" role="listbox" aria-label="Commands"></div>
+    <footer class="palette-foot">
+      <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate</span>
+      <span><kbd>&crarr;</kbd> open</span>
+      <span><kbd>Ctrl</kbd><kbd>K</kbd> toggle</span>
+      <span><kbd>?</kbd> shortcuts</span>
+    </footer>
+  </div>
+</dialog>
+<script type="application/json" id="palette-data">{{ palette_commands|tojson }}</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
