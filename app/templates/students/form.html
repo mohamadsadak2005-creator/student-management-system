@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "macros.html" import input, select %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">US01 · Registration</p>
+    <h1>{{ title }}</h1>
+    <p class="lede">
+      {% if student %}
+        Student <strong>{{ student.student_number }}</strong> — update the record and keep the registry accurate.
+      {% else %}
+        Complete the form to create a new student record. Fields marked with <span class="req">*</span> are mandatory.
+      {% endif %}
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{{ url_for('students.index') }}">Back to list</a>
+  </div>
+</div>
+
+<form class="card form" method="post" action="{{ action }}" novalidate>
+  <div class="form-grid">
+    {{ input('first_name', 'First name', form.first_name, errors.get('first_name'), required=True, placeholder='Amine') }}
+    {{ input('last_name', 'Last name', form.last_name, errors.get('last_name'), required=True, placeholder='Benali') }}
+    {{ input('email', 'University email', form.email, errors.get('email'), type='email', required=True, placeholder='student@univ-biskra.dz') }}
+    {{ input('phone', 'Phone', form.phone, errors.get('phone'), placeholder='0550 00 00 00', hint='Optional') }}
+    {{ select('program', 'Programme', programs, form.program, errors.get('program'), required=True) }}
+    {{ select('status', 'Status', statuses, form.status, errors.get('status'), required=True) }}
+    {{ input('enrollment_year', 'Enrollment year', form.enrollment_year, errors.get('enrollment_year'), type='number', required=True, min=2000, max=current_year) }}
+    {{ input('date_of_birth', 'Date of birth', form.date_of_birth, errors.get('date_of_birth'), type='date', hint='Optional — used for statistics') }}
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">
+      {{ 'Save changes' if student else 'Register student' }}
+    </button>
+    <a class="btn btn-ghost" href="{{ url_for('students.index') }}">Cancel</a>
+  </div>
+</form>
+
+<aside class="hint-panel">
+  <h2>Registration rules</h2>
+  <ul>
+    <li>The student number is generated automatically (<code>STU-YYYY-NNN</code>).</li>
+    <li>The email address must be unique and valid.</li>
+    <li>The enrollment year must be between 2000 and {{ current_year }}.</li>
+    <li>The student must be at least 15 years old.</li>
+  </ul>
+</aside>
+{% endblock %}
