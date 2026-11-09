@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% from "macros.html" import score_badge, empty_state %}
+
+{% block title %}Grades{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Academic results</p>
+    <h1>Grades</h1>
+    <p class="lede">Record continuous assessment (CC), practical work (TP) and final exam marks.</p>
+  </div>
+  <div class="page-actions">
+    {% if 'export.grades_csv' in view_endpoints %}
+    <a class="btn btn-ghost" href="{{ url_for('export.grades_csv') }}">Export CSV</a>
+    {% endif %}
+    <a class="btn btn-primary" href="{{ url_for('grades.create') }}">+ Record a grade</a>
+  </div>
+</div>
+
+<section class="stats-grid stats-grid-compact" aria-label="Grade indicators">
+  <article class="stat-card">
+    <p class="stat-label">Marks listed</p>
+    <p class="stat-value">{{ summary.count }}</p>
+  </article>
+  <article class="stat-card">
+    <p class="stat-label">Average</p>
+    <p class="stat-value">{{ summary.average|score }}<span class="stat-unit">/20</span></p>
+  </article>
+  <article class="stat-card">
+    <p class="stat-label">Passed</p>
+    <p class="stat-value">{{ summary.passed }}</p>
+  </article>
+  <article class="stat-card">
+    <p class="stat-label">Failed</p>
+    <p class="stat-value">{{ summary.failed }}</p>
+  </article>
+</section>
+
+<form class="filters card" method="get" action="{{ url_for('grades.index') }}">
+  <div class="field">
+    <label for="student_id">Student</label>
+    <select id="student_id" name="student_id">
+      <option value="">All students</option>
+      {% for student in students %}
+        <option value="{{ student.id }}" {{ 'selected' if student_id|string == student.id|string }}>
+          {{ student.last_name }} {{ student.first_name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="course_id">Course</label>
+    <select id="course_id" name="course_id">
+      <option value="">All courses</option>
+      {% for course in courses %}
+        <option value="{{ course.id }}" {{ 'selected' if course_id|string == course.id|string }}>
+          {{ course.code }} — {{ course.title }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="exam_type">Type</label>
+    <select id="exam_type" name="exam_type">
+      <option value="">All types</option>
+      {% for exam in exam_types %}
+        <option value="{{ exam }}" {{ 'selected' if exam_type == exam }}>{{ exam }} — {{ exam_labels[exam] }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filters-actions">
+    <button class="btn btn-primary" type="submit">Apply</button>
+    <a class="btn btn-ghost" href="{{ url_for('grades.index') }}">Reset</a>
+  </div>
+</form>
+
+<section class="card">
+  {% if grades %}
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Type</th>
+          <th class="num">Score</th>
+          <th>Recorded on</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for grade in grades %}
+          <tr>
+            <td>
+              <a class="cell-strong" href="{{ url_for('students.detail', student_id=grade.student_id) }}">
+                {{ grade.last_name }} {{ grade.first_name }}
+              </a>
+              <small class="cell-sub">{{ grade.student_number }}</small>
+            </td>
+            <td>
+              <span class="cell-strong">{{ grade.course_code }}</span>
+              <small class="cell-sub">{{ grade.course_title }}</small>
+            </td>
+            <td><span class="badge badge-neutral">{{ grade.exam_type }}</span></td>
+            <td class="num">{{ score_badge(grade.score) }}</td>
+            <td class="muted">{{ grade.created_at|fr_date }}</td>
+            <td class="actions">
+              <a class="btn btn-mini" href="{{ url_for('grades.edit', grade_id=grade.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('grades.delete', grade_id=grade.id) }}"
+                    data-confirm="Delete this mark?">
+                <button class="btn btn-mini btn-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <footer class="table-foot">
+      <span class="muted">Showing {{ first_row }}–{{ last_row }} of {{ total }} mark{{ '' if total == 1 else 's' }}</span>
+      {% if pages > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+          <a class="page-btn{{ ' is-disabled' if page == 1 }}" href="{{ page_url(page - 1) }}"
+             {% if page == 1 %}aria-disabled="true" tabindex="-1"{% endif %}>&larr; Prev</a>
+          <span class="page-numbers">
+            {% for number in range(1, pages + 1) %}
+              <a class="page-btn{{ ' is-current' if number == page }}" href="{{ page_url(number) }}"
+                 {% if number == page %}aria-current="page"{% endif %}>{{ number }}</a>
+            {% endfor %}
+          </span>
+          <a class="page-btn{{ ' is-disabled' if page == pages }}" href="{{ page_url(page + 1) }}"
+             {% if page == pages %}aria-disabled="true" tabindex="-1"{% endif %}>Next &rarr;</a>
+        </nav>
+      {% endif %}
+    </footer>
+  {% else %}
+    {{ empty_state('No grade found', 'Adjust the filters or record a new mark.') }}
+  {% endif %}
+</section>
+{% endblock %}

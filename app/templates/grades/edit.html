@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Grade correction</p>
+    <h1>{{ title }}</h1>
+    <p class="lede">{{ student_row.first_name }} {{ student_row.last_name }} · {{ course_row.code }} — {{ course_row.title }} · {{ grade.exam_type }}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{{ url_for('grades.index', student_id=grade.student_id) }}">Back to grades</a>
+  </div>
+</div>
+
+<form class="card form" method="post" action="{{ action }}" novalidate>
+  <div class="form-grid">
+    <div class="field">
+      <label for="student">Student</label>
+      <input id="student" type="text" value="{{ student_row.last_name }} {{ student_row.first_name }} ({{ student_row.student_number }})" disabled>
+    </div>
+    <div class="field">
+      <label for="course">Course</label>
+      <input id="course" type="text" value="{{ course_row.code }} — {{ course_row.title }}" disabled>
+    </div>
+    <div class="field">
+      <label for="exam_type">Assessment type</label>
+      <input id="exam_type" type="text" value="{{ grade.exam_type }}" disabled>
+    </div>
+    <div class="field {{ 'has-error' if errors.get('score') }}">
+      <label for="score">Score /20 <span class="req">*</span></label>
+      <input type="number" id="score" name="score" value="{{ form.score }}" step="0.25" min="0" max="20" required>
+      {% if errors.get('score') %}<p class="field-error">{{ errors.get('score') }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Save the new mark</button>
+    <a class="btn btn-ghost" href="{{ url_for('grades.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

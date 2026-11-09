@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "macros.html" import input %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">US03 · Grade entry</p>
+    <h1>{{ title }}</h1>
+    <p class="lede">The mark must be between 0 and 20. One mark per type and per course is allowed.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{{ url_for('grades.index') }}">Back to grades</a>
+  </div>
+</div>
+
+<form class="card form" method="post" action="{{ action }}" novalidate>
+  <div class="form-grid">
+    <div class="field {{ 'has-error' if errors.get('student_id') }}">
+      <label for="student_id">Student <span class="req">*</span></label>
+      <select id="student_id" name="student_id" required>
+        <option value="">Select a student…</option>
+        {% for student in students %}
+          <option value="{{ student.id }}" {{ 'selected' if form.student_id|string == student.id|string }}>
+            {{ student.last_name }} {{ student.first_name }} — {{ student.student_number }}
+          </option>
+        {% endfor %}
+      </select>
+      {% if errors.get('student_id') %}<p class="field-error">{{ errors.get('student_id') }}</p>{% endif %}
+    </div>
+
+    <div class="field {{ 'has-error' if errors.get('course_id') }}">
+      <label for="course_id">Course <span class="req">*</span></label>
+      <select id="course_id" name="course_id" required>
+        <option value="">Select a course…</option>
+        {% for course in courses %}
+          <option value="{{ course.id }}" {{ 'selected' if form.course_id|string == course.id|string }}>
+            {{ course.code }} — {{ course.title }} ({{ course.credits }} credits)
+          </option>
+        {% endfor %}
+      </select>
+      {% if errors.get('course_id') %}<p class="field-error">{{ errors.get('course_id') }}</p>{% endif %}
+    </div>
+
+    <div class="field {{ 'has-error' if errors.get('exam_type') }}">
+      <label for="exam_type">Assessment type <span class="req">*</span></label>
+      <select id="exam_type" name="exam_type" required>
+        {% for exam in exam_types %}
+          <option value="{{ exam }}" {{ 'selected' if form.exam_type == exam }}>
+            {{ exam }} — {{ exam_labels[exam] }} ({{ (weights[exam] * 100) | int }}%)
+          </option>
+        {% endfor %}
+      </select>
+      {% if errors.get('exam_type') %}<p class="field-error">{{ errors.get('exam_type') }}</p>{% endif %}
+    </div>
+
+    {{ input('score', 'Score /20', form.score, errors.get('score'), type='number', required=True, step='0.25', min=0, max=20, placeholder='14.5') }}
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Record grade</button>
+    <a class="btn btn-ghost" href="{{ url_for('grades.index') }}">Cancel</a>
+  </div>
+</form>
+
+<aside class="hint-panel">
+  <h2>Course mark computation</h2>
+  <p>CC contributes 40%, TP 20% and the final exam 40%. If a component has not been recorded yet the remaining weights are re-normalised, so a provisional average is always available on the student file.</p>
+</aside>
+{% endblock %}
