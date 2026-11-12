@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty_state %}
+
+{% block title %}Courses{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Course catalogue</p>
+    <h1>Courses</h1>
+    <p class="lede">{{ courses|length }} course{{ '' if courses|length == 1 else 's' }} in the catalogue.</p>
+  </div>
+  <div class="page-actions">
+    {% if 'export.courses_csv' in view_endpoints %}
+    <a class="btn btn-ghost" href="{{ url_for('export.courses_csv') }}">Export CSV</a>
+    {% endif %}
+    <a class="btn btn-primary" href="{{ url_for('courses.create') }}">+ New course</a>
+  </div>
+</div>
+
+<form class="filters card" method="get" action="{{ url_for('courses.index') }}">
+  <div class="field">
+    <label for="q">Search</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="Code, title or teacher...">
+  </div>
+  <div class="field">
+    <label for="semester">Semester</label>
+    <select id="semester" name="semester">
+      <option value="">All semesters</option>
+      {% for item in semesters %}
+        <option value="{{ item }}" {{ 'selected' if semester == item }}>{{ item }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filters-actions">
+    <button class="btn btn-primary" type="submit">Apply</button>
+    <a class="btn btn-ghost" href="{{ url_for('courses.index') }}">Reset</a>
+  </div>
+</form>
+
+<section class="card">
+  {% if courses %}
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Title</th>
+          <th>Teacher</th>
+          <th>Semester</th>
+          <th class="num">Credits</th>
+          <th class="num">Grades</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+          <tr>
+            <td><code class="tag">{{ course.code }}</code></td>
+            <td class="cell-strong">{{ course.title }}</td>
+            <td>{{ course.teacher }}</td>
+            <td>{{ course.semester }}</td>
+            <td class="num">{{ course.credits }}</td>
+            <td class="num">
+              <a class="link" href="{{ url_for('grades.index', course_id=course.id) }}">{{ course.grade_count }}</a>
+            </td>
+            <td class="actions">
+              <a class="btn btn-mini" href="{{ url_for('courses.edit', course_id=course.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('courses.delete', course_id=course.id) }}"
+                    data-confirm="Delete the course {{ course.code }} and its grades?">
+                <button class="btn btn-mini btn-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    {{ empty_state('No course found', 'Create a course to start recording grades.') }}
+  {% endif %}
+</section>
+{% endblock %}
