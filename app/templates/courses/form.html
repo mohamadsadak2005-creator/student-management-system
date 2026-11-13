@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import input, select %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">US05 · Course management</p>
+    <h1>{{ title }}</h1>
+    <p class="lede">Keep the catalogue consistent: unique code, assigned teacher and number of credits.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{{ url_for('courses.index') }}">Back to catalogue</a>
+  </div>
+</div>
+
+<form class="card form" method="post" action="{{ action }}" novalidate>
+  <div class="form-grid">
+    {{ input('code', 'Course code', form.code, errors.get('code'), required=True, placeholder='CS101', hint='2-4 uppercase letters + 3 digits') }}
+    {{ input('title', 'Title', form.title, errors.get('title'), required=True, placeholder='Algorithms and Data Structures') }}
+    {{ input('teacher', 'Teacher', form.teacher, errors.get('teacher'), required=True, placeholder='Dr. H. Ouaar') }}
+    {{ select('semester', 'Semester', semesters, form.semester, errors.get('semester'), required=True) }}
+    {{ input('credits', 'Credits', form.credits, errors.get('credits'), type='number', required=True, min=1, max=10) }}
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if title.startswith('Edit') else 'Create course' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('courses.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
