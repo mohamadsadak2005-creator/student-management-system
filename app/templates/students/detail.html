@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% from "macros.html" import score_badge, status_badge, empty_state %}
+
+{% block title %}{{ report.student.first_name }} {{ report.student.last_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Student file · {{ report.student.student_number }}</p>
+    <h1>{{ report.student.first_name }} {{ report.student.last_name }}</h1>
+    <p class="lede">{{ report.student.program }} · Enrolled in {{ report.student.enrollment_year }}</p>
+  </div>
+  <div class="page-actions">
+    {% if 'students.print_transcript' in view_endpoints %}
+    <a class="btn btn-ghost" href="{{ url_for('students.print_transcript', student_id=report.student.id) }}" target="_blank" rel="noopener">Print transcript</a>
+    {% endif %}
+    {% if 'students.edit' in view_endpoints %}
+    <a class="btn btn-ghost" href="{{ url_for('students.edit', student_id=report.student.id) }}">Edit record</a>
+    {% endif %}
+    <a class="btn btn-primary" href="{{ url_for('grades.create', student_id=report.student.id) }}"
+       data-dialog-open="grade-dialog">+ Add a grade</a>
+  </div>
+</div>
+
+<div class="grid-2 profile-grid">
+  <section class="card profile">
+    <div class="avatar">{{ report.student|initials }}</div>
+    <div class="profile-body">
+      <h2>{{ report.student.first_name }} {{ report.student.last_name }}</h2>
+      <p class="muted">{{ report.student.student_number }}</p>
+      <dl class="definition">
+        <div><dt>Email</dt><dd><a class="link" href="mailto:{{ report.student.email }}">{{ report.student.email }}</a></dd></div>
+        <div><dt>Phone</dt><dd>{{ report.student.phone or '—' }}</dd></div>
+        <div><dt>Date of birth</dt><dd>{{ report.student.date_of_birth|fr_date }}</dd></div>
+        <div><dt>Programme</dt><dd>{{ report.student.program }}</dd></div>
+        <div><dt>Enrollment year</dt><dd>{{ report.student.enrollment_year }}</dd></div>
+        <div><dt>Status</dt><dd>{{ status_badge(report.student.status) }}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="card summary">
+    <header class="card-head">
+      <h2>Academic summary</h2>
+      <span class="badge badge-{{ 'ok' if report.decision == 'Admitted' else ('warn' if report.decision == 'Resit required' else 'neutral') }}">
+        {{ report.decision }}
+      </span>
+    </header>
+    <div class="summary-metrics">
+      <div>
+        <p class="metric-label">Weighted average</p>
+        <p class="metric-value">{{ score_badge(report.average) }}<span class="metric-unit">/20</span></p>
+      </div>
+      <div>
+        <p class="metric-label">Credits earned</p>
+        <p class="metric-value">{{ report.credits_earned }}<span class="metric-unit">/ {{ report.credits }}</span></p>
+      </div>
+      <div>
+        <p class="metric-label">Marks recorded</p>
+        <p class="metric-value">{{ report.grade_count }}</p>
+      </div>
+    </div>
+    <p class="card-foot">Course mark = 40% CC + 20% TP + 40% final exam (weights re-normalised when a component is missing).</p>
+  </section>
+</div>
+
+<section class="card">
+  <header class="card-head">
+    <h2>Transcript</h2>
+    <a class="link" href="{{ url_for('grades.index', student_id=report.student.id) }}">Manage grades</a>
+  </header>
+  {% if report.courses %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Course</th>
+          <th>Semester</th>
+          <th class="num">Credits</th>
+          <th class="num">CC (40%)</th>
+          <th class="num">TP (20%)</th>
+          <th class="num">Exam (40%)</th>
+          <th class="num">Average</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in report.courses %}
+          <tr>
+            <td><code class="tag">{{ course.code }}</code></td>
+            <td>
+              <span class="cell-strong">{{ course.title }}</span>
+              <small class="cell-sub">{{ course.teacher }}</small>
+            </td>
+            <td>{{ course.semester }}</td>
+            <td class="num">{{ course.credits }}</td>
+            {% for exam in ['CC', 'TP', 'Exam'] %}
+              <td class="num">{{ score_badge(course.scores[exam]) }}</td>
+            {% endfor %}
+            <td class="num">{{ score_badge(course.average) }}</td>
+            <td>
+              {% if course.average is none %}
+                <span class="badge badge-neutral">Pending</span>
+              {% elif course.average >= 10 %}
+                <span class="badge badge-ok">Validated</span>
+              {% else %}
+                <span class="badge badge-danger">Failed</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="7" class="num"><strong>Weighted general average</strong></td>
+          <td class="num">{{ score_badge(report.average) }}</td>
+          <td>
+            <span class="badge badge-{{ 'ok' if report.decision == 'Admitted' else 'warn' }}">{{ report.decision }}</span>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  {% else %}
+    {{ empty_state('No grade recorded', 'Use “Add a grade” to record the first mark for this student.') }}
+  {% endif %}
+</section>
+
+<dialog class="modal" id="grade-dialog" aria-labelledby="grade-dialog-title">
+  <form method="post" action="{{ url_for('grades.create') }}" class="modal-form">
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow">Quick entry</p>
+        <h2 id="grade-dialog-title">Record a mark for {{ report.student.first_name }}</h2>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-dialog-close aria-label="Close">&times;</button>
+    </header>
+    <input type="hidden" name="student_id" value="{{ report.student.id }}">
+    <input type="hidden" name="next" value="{{ url_for('students.detail', student_id=report.student.id) }}">
+    <div class="form-grid">
+      <div class="field field-wide">
+        <label for="quick-course">Course <span class="req">*</span></label>
+        <select id="quick-course" name="course_id" required>
+          <option value="">Select a course</option>
+          {% for course in courses %}
+            <option value="{{ course.id }}">{{ course.code }} — {{ course.title }} ({{ course.credits }} cr.)</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="quick-type">Assessment <span class="req">*</span></label>
+        <select id="quick-type" name="exam_type" required>
+          {% for exam in exam_types %}
+            <option value="{{ exam }}" data-weight="{{ (weights[exam] * 100)|int }}" data-label="{{ exam_labels[exam] }}">
+              {{ exam }} — {{ exam_labels[exam] }} ({{ (weights[exam] * 100)|int }}%)
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="quick-score">Score /20 <span class="req">*</span></label>
+        <input type="number" id="quick-score" name="score" min="0" max="20" step="0.25" required placeholder="e.g. 14.5">
+        <p class="field-hint">A dot or a comma is accepted for decimals.</p>
+      </div>
+    </div>
+    <p class="modal-note" id="weight-note">Continuous assessment counts for 40% of the course mark.</p>
+    <footer class="modal-foot">
+      <a class="link" href="{{ url_for('grades.create', student_id=report.student.id) }}">Open the full form</a>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-dialog-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save grade</button>
+      </div>
+    </footer>
+  </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcript · {{ report.student.first_name }} {{ report.student.last_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <style>
+    :root { --ink: #2a1810; --muted: #7f6653; --line: #d8c4b0; --brand: #7d311b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px 60px;
+      background: #f6efe6;
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, Arial, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .actions button, .actions a {
+      padding: 9px 18px;
+      border-radius: 9px;
+      border: 1px solid #ecd0b9;
+      background: #fff;
+      color: #7d311b;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .actions button { background: #8a3a22; border-color: #8a3a22; color: #fff; }
+    .sheet {
+      width: 210mm;
+      min-height: 280mm;
+      margin: 0 auto;
+      padding: 18mm 16mm;
+      background: #fff;
+      box-shadow: 0 20px 50px -30px rgba(15, 23, 42, 0.5);
+      border-top: 6px solid var(--brand);
+    }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+    .uni { display: flex; gap: 12px; align-items: center; }
+    .mark {
+      display: block;
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      box-shadow: 0 8px 18px -12px rgba(49, 46, 129, 0.65);
+    }
+    .uni strong { display: block; font-size: 13px; letter-spacing: 0.02em; }
+    .uni span { color: var(--muted); font-size: 11px; }
+    .doc-ref { text-align: right; font-size: 10.5px; color: var(--muted); }
+    h1 {
+      margin: 26px 0 4px;
+      font-size: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--brand);
+    }
+    .subtitle { color: var(--muted); font-size: 11.5px; margin-bottom: 18px; }
+    .identity {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 26px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbf3e9;
+      margin-bottom: 22px;
+    }
+    .identity div { display: flex; gap: 8px; font-size: 11.5px; }
+    .identity dt { color: var(--muted); min-width: 92px; }
+    .identity dd { margin: 0; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left;
+      font-size: 9.8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    tbody td { padding: 8px 6px; border-bottom: 1px solid #ead9c6; font-size: 11.5px; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .mark-good { color: #47693a; font-weight: 700; }
+    .mark-bad { color: #ad2a23; font-weight: 700; }
+    tfoot td { padding: 10px 6px; font-size: 12px; border-top: 1.5px solid var(--ink); }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .summary div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+    .summary span { display: block; font-size: 9.8px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .summary strong { font-size: 15px; }
+    .decision { margin-top: 16px; padding: 10px 14px; border-radius: 8px; font-weight: 650; font-size: 12px; }
+    .decision.ok { background: #edf3e4; border: 1px solid #bfd39a; color: #3f5c2c; }
+    .decision.ko { background: #fbeae6; border: 1px solid #e8b3a5; color: #ad2a23; }
+    .decision.pending { background: #fbf3e9; border: 1px solid var(--line); color: var(--muted); }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 40px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .signature { text-align: center; }
+    .signature .line { width: 190px; height: 40px; border-bottom: 1px solid var(--ink); margin-bottom: 6px; }
+    @page { size: A4; margin: 14mm; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .actions { display: none; }
+      .sheet { box-shadow: none; width: auto; min-height: auto; padding: 0; border-top-width: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="actions">
+    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+    <a href="{{ url_for('students.detail', student_id=report.student.id) }}">Back to student file</a>
+  </div>
+
+  <article class="sheet">
+    <header>
+      <div class="uni">
+        <img class="mark" src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="46" height="46">
+        <div>
+          <strong>{{ university }}</strong>
+          <span>Computer Science Department — {{ module }}</span>
+        </div>
+      </div>
+      <div class="doc-ref">
+        Academic year {{ current_year }}/{{ current_year + 1 }}<br>
+        Document generated on {{ report.student.updated_at|fr_date }}
+      </div>
+    </header>
+
+    <h1>Academic transcript</h1>
+    <p class="subtitle">Weighted marks — continuous assessment 40 %, practical work 20 %, final exam 40 %.</p>
+
+    <dl class="identity">
+      <div><dt>Student</dt><dd>{{ report.student.first_name }} {{ report.student.last_name }}</dd></div>
+      <div><dt>Number</dt><dd>{{ report.student.student_number }}</dd></div>
+      <div><dt>Programme</dt><dd>{{ report.student.program }}</dd></div>
+      <div><dt>Enrollment</dt><dd>{{ report.student.enrollment_year }}</dd></div>
+      <div><dt>Email</dt><dd>{{ report.student.email }}</dd></div>
+      <div><dt>Status</dt><dd>{{ report.student.status }}</dd></div>
+    </dl>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Course</th>
+          <th>Sem.</th>
+          <th class="num">Credits</th>
+          <th class="num">CC</th>
+          <th class="num">TP</th>
+          <th class="num">Exam</th>
+          <th class="num">Average</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in report.courses %}
+          <tr>
+            <td>{{ course.code }}</td>
+            <td>{{ course.title }}</td>
+            <td>{{ course.semester }}</td>
+            <td class="num">{{ course.credits }}</td>
+            <td class="num">{{ course.scores['CC']|score }}</td>
+            <td class="num">{{ course.scores['TP']|score }}</td>
+            <td class="num">{{ course.scores['Exam']|score }}</td>
+            <td class="num {{ 'mark-good' if course.average is not none and course.average >= 10 else ('mark-bad' if course.average is not none else '') }}">
+              {{ course.average|score }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="7" class="num"><strong>Weighted general average</strong></td>
+          <td class="num"><strong>{{ report.average|score }}</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="summary">
+      <div><span>Average /20</span><strong>{{ report.average|score }}</strong></div>
+      <div><span>Credits earned</span><strong>{{ report.credits_earned }} / {{ report.credits }}</strong></div>
+      <div><span>Marks recorded</span><strong>{{ report.grade_count }}</strong></div>
+    </div>
+
+    {% set tone = 'ok' if report.decision == 'Admitted' else ('ko' if report.decision == 'Resit required' else 'pending') %}
+    <p class="decision {{ tone }}">Decision of the jury: {{ report.decision }}</p>
+
+    <footer>
+      <div>
+        Transcript produced by the Student Management System v{{ app_version }}<br>
+        This document is valid only with the signature and the stamp of the department.
+      </div>
+      <div class="signature">
+        <div class="line"></div>
+        Head of Department
+      </div>
+    </footer>
+  </article>
+</body>
+</html>
