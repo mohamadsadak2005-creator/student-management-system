@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge, empty_state %}
+
+{% block title %}Search results{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">US06 · Search</p>
+    <h1>Search</h1>
+    <p class="lede">
+      {% if q %}
+        Results for “<strong>{{ q }}</strong>” — {{ students|length }} student{{ '' if students|length == 1 else 's' }}, {{ courses|length }} course{{ '' if courses|length == 1 else 's' }}.
+      {% else %}
+        Search students by name, email, number or programme, and courses by code, title or teacher.
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+<form class="card search-large" method="get" action="{{ url_for('search.results') }}">
+  <div class="field">
+    <label for="q">Keywords</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="e.g. Benali, CS101, Software Engineering" autofocus>
+  </div>
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+{% if q %}
+  <section class="card">
+    <header class="card-head">
+      <h2>Students</h2>
+      <span class="badge badge-neutral">{{ students|length }} found</span>
+    </header>
+    {% if students %}
+      <table class="table table-hover">
+        <thead><tr><th>Number</th><th>Name</th><th>Programme</th><th>Email</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for student in students %}
+            <tr>
+              <td><code class="tag">{{ student.student_number|highlight(q) }}</code></td>
+              <td><a class="cell-strong" href="{{ url_for('students.detail', student_id=student.id) }}">{{ student.last_name|highlight(q) }} {{ student.first_name|highlight(q) }}</a></td>
+              <td>{{ student.program|highlight(q) }}</td>
+              <td><a class="link" href="mailto:{{ student.email }}">{{ student.email|highlight(q) }}</a></td>
+              <td>{{ status_badge(student.status) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      {{ empty_state('No student matches', 'Try a shorter keyword or check the spelling.') }}
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <header class="card-head">
+      <h2>Courses</h2>
+      <span class="badge badge-neutral">{{ courses|length }} found</span>
+    </header>
+    {% if courses %}
+      <table class="table table-hover">
+        <thead><tr><th>Code</th><th>Title</th><th>Teacher</th><th>Semester</th><th class="num">Credits</th></tr></thead>
+        <tbody>
+          {% for course in courses %}
+            <tr>
+              <td><code class="tag">{{ course.code|highlight(q) }}</code></td>
+              <td class="cell-strong">{{ course.title|highlight(q) }}</td>
+              <td>{{ course.teacher|highlight(q) }}</td>
+              <td>{{ course.semester }}</td>
+              <td class="num">{{ course.credits }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      {{ empty_state('No course matches', 'Search by code (CS101) or by part of the title.') }}
+    {% endif %}
+  </section>
+{% else %}
+  <div class="empty empty-large">
+    <strong>Start typing to search</strong>
+    <p>The search covers student names, emails, student numbers, programmes and the course catalogue.</p>
+    <div class="suggestions">
+      {% for suggestion in ['Benali', 'CS101', 'Software Engineering', 'Algorithms'] %}
+        <a class="chip" href="{{ url_for('search.results', q=suggestion) }}">{{ suggestion }}</a>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
