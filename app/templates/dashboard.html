@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% from "macros.html" import score_badge, status_badge, empty_state %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Sprint 3 · Final increment</p>
+    <h1>Academic dashboard</h1>
+    <p class="lede">Registrations, catalogue and academic results consolidated in a single view.</p>
+    <div class="dash-meta" aria-label="Workspace summary">
+      <span class="dash-chip"><strong>{{ stats.students }}</strong> students</span>
+      <span class="dash-chip"><strong>{{ stats.courses }}</strong> courses</span>
+      <span class="dash-chip"><strong>{{ stats.grades }}</strong> marks</span>
+      <span class="dash-chip dash-chip-brand">v{{ app_version }}</span>
+    </div>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{{ url_for('grades.index') }}">All grades</a>
+    <a class="btn btn-primary" href="{{ url_for('students.create') }}">Register a student</a>
+  </div>
+</div>
+
+<section class="stats-grid" aria-label="Key indicators">
+  <article class="stat-card" data-accent="brick">
+    <span class="stat-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0H5Z"/></svg>
+    </span>
+    <p class="stat-label">Registered students</p>
+    <p class="stat-value" data-count="{{ stats.students }}">{{ stats.students }}</p>
+    <p class="stat-foot">Across {{ stats.programs|length }} programmes</p>
+  </article>
+  <article class="stat-card" data-accent="olive">
+    <span class="stat-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm3 2v11h9V7a1 1 0 0 0-1-1H8Z"/></svg>
+    </span>
+    <p class="stat-label">Active courses</p>
+    <p class="stat-value" data-count="{{ stats.courses }}">{{ stats.courses }}</p>
+    <p class="stat-foot">Catalogue managed by the administration</p>
+  </article>
+  <article class="stat-card" data-accent="amber">
+    <span class="stat-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-4-7 4V3Zm4 5h6v2H9V8Zm0 4h6v2H9v-2Z"/></svg>
+    </span>
+    <p class="stat-label">Recorded grades</p>
+    <p class="stat-value" data-count="{{ stats.grades }}">{{ stats.grades }}</p>
+    <p class="stat-foot">CC · TP · Final exam</p>
+  </article>
+  <article class="stat-card accent" data-accent="copper">
+    <span class="stat-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 19h3v-7H4v7Zm6.5 0h3V5h-3v14ZM17 19h3v-10h-3v10Z"/></svg>
+    </span>
+    <p class="stat-label">General average</p>
+    <p class="stat-value">
+      <span data-count="{{ stats.average if stats.average is not none else 0 }}" data-decimals="2">{{ stats.average|score }}</span><span class="stat-unit">/20</span>
+    </p>
+    <p class="stat-foot">Pass rate {{ stats.pass_rate if stats.pass_rate is not none else '—' }}%</p>
+  </article>
+</section>
+
+{% set risk = stats.at_risk %}
+<section class="attention {{ 'attention-warn' if risk.count else 'attention-ok' }}" aria-label="Academic alert">
+  <span class="attention-icon" aria-hidden="true">{{ '!' if risk.count else '&#10003;' }}</span>
+  <div class="attention-body">
+    {% if risk.count %}
+      <strong>{{ risk.count }} student{{ '' if risk.count == 1 else 's' }} below the pass mark</strong>
+      <p>
+        {% for student in risk.students %}
+          <a href="{{ url_for('students.detail', student_id=student.id) }}">{{ student.name }}</a>
+          <span class="muted">({{ student.average|score }})</span>{{ ' &middot; ' if not loop.last }}
+        {% endfor %}
+        {% if risk.count > risk.students|length %}<span class="muted">&middot; +{{ risk.count - risk.students|length }} more</span>{% endif %}
+      </p>
+    {% else %}
+      <strong>Every student is above the pass mark</strong>
+      <p>No academic alert to review right now.</p>
+    {% endif %}
+  </div>
+  <a class="btn btn-mini" href="{{ url_for('students.index') }}">Review students</a>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2>Grade distribution</h2>
+      <span class="badge badge-neutral">All marks</span>
+    </header>
+    {% set max_count = (stats.distribution | map(attribute='count') | max) or 1 %}
+    <div class="chart">
+      {% for band in stats.distribution %}
+        <div class="chart-row">
+          <span class="chart-label">{{ band.label }}</span>
+          <div class="chart-track">
+            <div class="chart-bar" style="width: {{ (100 * band.count / max_count) | round(1) }}%"></div>
+          </div>
+          <span class="chart-value">{{ band.count }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="card-foot">Marks are grouped in five bands; 10/20 is the pass mark.</p>
+  </section>
+
+  <section class="card">
+    <header class="card-head">
+      <h2>Pass rate</h2>
+      <span class="badge badge-neutral">All recorded marks</span>
+    </header>
+    {% set rate = stats.pass_stats.rate or 0 %}
+    <div class="pass-panel">
+      <div class="donut-wrap">
+        <svg class="donut" viewBox="0 0 120 120" role="img" aria-label="Pass rate {{ rate }} percent">
+          <defs>
+            <linearGradient id="passGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7f9a52"></stop>
+              <stop offset="1" stop-color="#d99a3d"></stop>
+            </linearGradient>
+          </defs>
+          <circle class="donut-track" cx="60" cy="60" r="52"></circle>
+          <circle class="donut-value" cx="60" cy="60" r="52"
+                  stroke-dasharray="{{ (rate * 326.7 / 100) | round(1) }} 326.7"
+                  transform="rotate(-90 60 60)"></circle>
+        </svg>
+        <div class="donut-center"><strong>{{ rate }}%</strong><span>pass rate</span></div>
+      </div>
+      <ul class="legend">
+        <li><span class="dot dot-ok" aria-hidden="true"></span> Passed <strong>{{ stats.pass_stats.passed }}</strong></li>
+        <li><span class="dot dot-bad" aria-hidden="true"></span> Failed <strong>{{ stats.pass_stats.failed }}</strong></li>
+        <li><span class="dot dot-brand" aria-hidden="true"></span> Marks <strong>{{ stats.pass_stats.total }}</strong></li>
+        <li><span class="dot dot-flat" aria-hidden="true"></span> Average <strong>{{ stats.average|score }}</strong></li>
+      </ul>
+    </div>
+    <p class="card-foot">A mark of 10/20 or more validates the assessment.</p>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2>Pass rate per course</h2>
+      <span class="badge badge-neutral">Marks &ge; 10</span>
+    </header>
+    {% if stats.course_rates %}
+      <div class="chart">
+        {% for row in stats.course_rates %}
+          <div class="chart-row chart-row-wide">
+            <span class="chart-label" title="{{ row.title }}">
+              {{ row.code }}
+              <small>{{ row.total }} mark{{ '' if row.total == 1 else 's' }}</small>
+            </span>
+            <div class="chart-track">
+              <div class="chart-bar {{ 'is-empty' if row.rate is none else ('bar-high' if row.rate >= 75 else ('bar-mid' if row.rate >= 50 else 'bar-low')) }}"
+                   style="width: {{ row.rate or 0 }}%"></div>
+            </div>
+            <span class="chart-value">{{ row.rate if row.rate is not none else '&mdash;' }}{% if row.rate is not none %}%{% endif %}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ empty_state('No course data', 'Create courses to compare their results.') }}
+    {% endif %}
+    <p class="card-foot">Courses are ranked from the strongest pass rate to the weakest.</p>
+  </section>
+
+  <section class="card">
+    <header class="card-head">
+      <h2>Average by assessment type</h2>
+      <span class="badge badge-neutral">Out of 20</span>
+    </header>
+    {% if stats.type_averages %}
+      <div class="type-panel">
+        <div class="mix-wrap">
+          <svg class="mix-ring" viewBox="0 0 42 42" role="img" aria-label="Share of marks by assessment type">
+            <circle class="mix-track" cx="21" cy="21" r="15.9155"></circle>
+            {% set ns = namespace(offset=0) %}
+            {% for row in stats.assessment_mix %}
+              <circle class="mix-slice mix-{{ row.exam_type|lower }}" cx="21" cy="21" r="15.9155"
+                      stroke-dasharray="{{ row.share }} {{ 100 - row.share }}"
+                      stroke-dashoffset="{{ -ns.offset }}"></circle>
+              {% set ns.offset = ns.offset + row.share %}
+            {% endfor %}
+          </svg>
+          <div class="mix-center"><strong>{{ stats.grades }}</strong><span>marks</span></div>
+        </div>
+        <div class="chart">
+          {% for row in stats.type_averages %}
+            <div class="chart-row chart-row-wide">
+              <span class="chart-label">
+                {{ row.exam_type }}
+                <small>{{ row.total }} mark{{ '' if row.total == 1 else 's' }}</small>
+              </span>
+              <div class="chart-track">
+                <div class="chart-bar" style="width: {{ (100 * (row.average or 0) / 20) | round(1) }}%"></div>
+              </div>
+              <span class="chart-value">{{ row.average|score }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <ul class="mix-legend">
+        {% for row in stats.assessment_mix %}
+          <li><span class="mix-dot mix-dot-{{ row.exam_type|lower }}" aria-hidden="true"></span>{{ row.exam_type }} <strong>{{ row.share }}%</strong></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {{ empty_state('No marks yet', 'Assessment averages appear once grades are recorded.') }}
+    {% endif %}
+    <p class="card-foot">Continuous assessment, practical work and final exam compared.</p>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2>Top students</h2>
+      <span class="badge badge-neutral">Weighted average</span>
+    </header>
+    {% if stats.top %}
+      <ul class="ranking">
+        {% for student in stats.top %}
+          <li>
+            <span class="rank">{{ loop.index }}</span>
+            <a class="rank-name" href="{{ url_for('students.detail', student_id=student.id) }}">
+              {{ student.name }}
+              <small>{{ student.student_number }} · {{ student.credits_earned }} credits</small>
+            </a>
+            {{ score_badge(student.average) }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {{ empty_state('No results yet', 'Record grades to populate the ranking.') }}
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <header class="card-head">
+      <h2>Recent activity</h2>
+      <a class="link" href="{{ url_for('grades.index') }}">All grades</a>
+    </header>
+    {% if stats.recent_grades %}
+      <ul class="feed">
+        {% for grade in stats.recent_grades %}
+          <li>
+            <span class="feed-avatar" aria-hidden="true">{{ grade.first_name[:1] }}{{ grade.last_name[:1] }}</span>
+            <div class="feed-body">
+              <p>
+                <a class="cell-strong" href="{{ url_for('students.detail', student_id=grade.student_id) }}">
+                  {{ grade.first_name }} {{ grade.last_name }}
+                </a>
+                <span class="muted">· {{ grade.course_code }} {{ grade.exam_type }}</span>
+              </p>
+              <small class="cell-sub">{{ grade.course_title }} · {{ grade.created_at|fr_date }}</small>
+            </div>
+            {{ score_badge(grade.score) }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {{ empty_state('No activity yet', 'Recorded marks will appear in this feed.') }}
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <header class="card-head">
+      <h2>Average per programme</h2>
+      <span class="badge badge-neutral">Mean of all marks</span>
+    </header>
+    {% if stats.program_averages %}
+      <div class="chart">
+        {% for row in stats.program_averages %}
+          <div class="chart-row chart-row-wide">
+            <span class="chart-label">
+              {{ row.program }}
+              <small>{{ row.total }} student{{ '' if row.total == 1 else 's' }}{% if row.pass_rate is not none %} · {{ row.pass_rate }}% pass{% endif %}</small>
+            </span>
+            <div class="chart-track">
+              <div class="chart-bar" style="width: {{ (100 * (row.average or 0) / 20) | round(1) }}%"></div>
+            </div>
+            <span class="chart-value">{{ row.average|score }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ empty_state('No programme data', 'Registrations will be summarised here.') }}
+    {% endif %}
+    <p class="card-foot">API available at <code>/api/stats</code> for external dashboards.</p>
+  </section>
+
+  <section class="card">
+    <header class="card-head">
+      <h2>Latest registrations</h2>
+      <a class="link" href="{{ url_for('students.index') }}">View all</a>
+    </header>
+    {% if stats.recent %}
+      <table class="table">
+        <thead>
+          <tr><th>Student</th><th>Programme</th><th>Year</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for student in stats.recent %}
+            <tr>
+              <td>
+                <a class="cell-strong" href="{{ url_for('students.detail', student_id=student.id) }}">
+                  {{ student.first_name }} {{ student.last_name }}
+                </a>
+                <small class="cell-sub">{{ student.student_number }}</small>
+              </td>
+              <td>{{ student.program }}</td>
+              <td>{{ student.enrollment_year }}</td>
+              <td>{{ status_badge(student.status) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      {{ empty_state('No student yet', 'Start by registering the first student.') }}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
