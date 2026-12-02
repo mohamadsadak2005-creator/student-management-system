@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Server error{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <img class="error-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="64" height="64">
+  <p class="error-code">500</p>
+  <h1>Something went wrong</h1>
+  <p class="lede">An unexpected error occurred. Please try again; if the problem persists, contact the administrator.</p>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">Back to dashboard</a>
+  </div>
+</div>
+{% endblock %}
