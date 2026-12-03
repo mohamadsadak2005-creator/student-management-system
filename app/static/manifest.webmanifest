@@ -1,0 +1,26 @@
+{
+  "name": "Student Management System",
+  "short_name": "SMS",
+  "description": "Academic management suite for student records, courses, grades, transcripts and analytics.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6efe6",
+  "theme_color": "#21120b",
+  "icons": [
+    {
+      "src": "/static/img/logo-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/img/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

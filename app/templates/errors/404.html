@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <img class="error-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="64" height="64">
+  <p class="error-code">404</p>
+  <h1>This page does not exist</h1>
+  <p class="lede">The student or the page you are looking for may have been deleted or moved.</p>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">Back to dashboard</a>
+    <a class="btn btn-ghost" href="{{ url_for('students.index') }}">Browse students</a>
+  </div>
+</div>
+{% endblock %}
